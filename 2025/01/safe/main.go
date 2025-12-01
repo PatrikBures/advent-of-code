@@ -97,9 +97,15 @@ func main() {
 			num = num % 100
 		}
 
-
-		currentNumber += num
+		newNumber := currentNumber + num
+		if newNumber > 99 {
+			currentNumber = newNumber - 100
+		} else if newNumber < 0 {
+			currentNumber = newNumber + 100
+		} else {
+			currentNumber = newNumber
+		}
 	}
 
-	fmt.Println("Password number: ", currentNumber)
+	fmt.Println("Password number:", currentNumber)
 }
