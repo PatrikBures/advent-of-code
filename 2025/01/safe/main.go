@@ -2,53 +2,11 @@ package main
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
-	"io"
 	"os"
+	"strconv"
+	"strings"
 )
-
-func charToInt(c byte) int {
-
-	digits := []byte{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'}
-
-	i := 0
-	for i = 0; i < 10; i++ {
-		if c == digits[i] {
-			break
-		}
-	}
-
-	return i
-}
-
-func pow(x int, y int) int {
-	n := 1
-	for range y {
-		n *= x
-	}
-
-	return n
-}
-
-func stringToInt(s string) int {
-	num := 0
-	y := 0
-
-	// reverse for loop
-	// -2 instead of -1 because also skipping new line
-	for i := len(s)-2; i >= 0; i-- {
-
-		n := charToInt(s[i])
-		add := n * pow(10, y)
-
-		num += add
-
-		y ++
-	}
-
-			return num
-}
 
 func main() {
 
@@ -60,52 +18,46 @@ func main() {
 		panic(err)
 	}
 
-	defer func() {
-		if err := f.Close(); err != nil {
-			panic(err)
-		}
-	}()
+	defer f.Close()
 
-	r := bufio.NewReader(f)
+	scanner := bufio.NewScanner(f)
 
-	// minNum := 0
 	currentNumber := 50
-	// maxNum := 99
+	password := 0
 
-	for {
-		s, err := r.ReadString('\n')
-		if err != nil && !errors.Is(err, io.EOF) {
-			panic(err)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
 		}
 
-		if errors.Is(err, io.EOF) {
-			break
+		val, err := strconv.Atoi(line[1:])
+		if err != nil {
+			fmt.Println("Error reading line:", line)
+			continue
 		}
 
-		left := false
-
-		if s[0] == 'L' {
-			left = true 
-		}
-
-		num := stringToInt(s[1:])
-		if left {
-			num = -num
-		}
-
-		if num > 99 {
-			num = num % 100
-		}
-
-		newNumber := currentNumber + num
-		if newNumber > 99 {
-			currentNumber = newNumber - 100
-		} else if newNumber < 0 {
-			currentNumber = newNumber + 100
+		if line[0] == 'L' {
+			currentNumber -= val
 		} else {
-			currentNumber = newNumber
+			currentNumber += val
+		}
+
+		currentNumber = currentNumber % 100
+		if currentNumber < 0 {
+			currentNumber += 100
+		}
+
+		fmt.Println(currentNumber)
+
+		if currentNumber == 0 {
+			password++
 		}
 	}
 
-	fmt.Println("Password number:", currentNumber)
+	if err := scanner.Err(); err != nil {
+		panic(err)
+	}
+
+	fmt.Println("Password number:", password)
 }
