@@ -87,10 +87,14 @@ func main() {
 		if s[0] == 'L' {
 			left = true 
 		}
-	
+
 		num := stringToInt(s[1:])
 		if left {
 			num = -num
+		}
+
+		if num > 99 {
+			num = num % 100
 		}
 
 
