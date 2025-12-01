@@ -38,21 +38,27 @@ func main() {
 		}
 
 		if line[0] == 'L' {
-			currentNumber -= val
+			for range val {
+				currentNumber--
+				if currentNumber == -1 {
+					currentNumber = 99
+				} else if currentNumber == 0 {
+					password++
+				}
+			}
 		} else {
-			currentNumber += val
-		}
-
-		currentNumber = currentNumber % 100
-		if currentNumber < 0 {
-			currentNumber += 100
+			for range val {
+				currentNumber++
+				if currentNumber == 100 {
+					currentNumber = 0
+				} 
+				if currentNumber == 0 {
+					password++
+				}
+			}
 		}
 
 		fmt.Println(currentNumber)
-
-		if currentNumber == 0 {
-			password++
-		}
 	}
 
 	if err := scanner.Err(); err != nil {
