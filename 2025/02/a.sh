@@ -24,18 +24,27 @@ for idx in ${!range_from[@]}; do
         if [[ "$first_digit" = "${num:1:1}" ]]; then
             sequence="$first_digit"
         else
-            # for idxx in $(seq 1 $l); do
-            #     prev_digit=${num[$idxx-1]}
-            #     cur_digit=${num[$idxx]}
-            #
-            #
-            #     if (( cur_digit != prev_digit + 1)); then
-            #         break
-            #     fi
-            #     # echo $idxx
-            #     sequence+="$cur_digit"
-            # done
-            continue 
+            for ((i=1; i<$l; i++)); do
+                prev_digit=${num:$((i-1)):1}
+                cur_digit=${num:$i:1}
+
+                # echo "prev digit: $prev_digit"
+                # echo "cur digit:  $cur_digit"
+                # echo "number:     $num"
+
+                if (( cur_digit != prev_digit + 1)); then
+                    break
+                fi
+                sequence="$sequence$cur_digit"
+            done
+
+            if [[ "${#sequence}" = 1 ]]; then
+                continue 
+            fi
+            if [[ -z "$sequence" ]]; then
+                continue 
+            fi
+            # echo "new seq: $sequence"
         fi
 
         if [[ -z "$sequence" ]]; then
