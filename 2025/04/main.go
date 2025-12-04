@@ -3,46 +3,34 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
 
-type State uint8
+const ColQty = 140
+const RowQty = 140
 
+type State uint8
 const (
 	StateYes State = iota
 	StateNo
 	StateAccessible
 )
 
-func main() {
-
-	const path = "./input.txt"
-	const col_qty = 140
-	const row_qty = 140
-	var cols [140][140]State
-	
-	fmt.Println("row_qty:", row_qty, "col_qty:", col_qty)
-
-	// --- creates array of arrays ---
-	r, err := os.Open(path)
-	if err != nil {
-		panic(err)
-	}
-
-	defer r.Close()
+func convertFile(r io.Reader, cols *[ColQty][RowQty]State) error {
 
 	scanner := bufio.NewScanner(r)
 
-	cur_row := 0
+	curRow := 0
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if line == "" {
 			continue
 		}
 
-		for cur_col := range col_qty {
-			char := line[cur_col]
+		for curCol := range ColQty {
+			char := line[curCol]
 
 			var s State
 
@@ -52,20 +40,44 @@ func main() {
 				s = StateNo
 			}
 
-			cols[cur_col][cur_row] = s
+			cols[curCol][curRow] = s
 		}
 
-		cur_row++
+		curRow++
 	}
 
 	if err := scanner.Err(); err != nil {
+		return err
+	}
+	
+	return nil
+}
+
+func main() {
+
+	const path = "./input.txt"
+	var cols [ColQty][RowQty]State
+	
+	fmt.Println("RowQty:", RowQty, "ColQty:", ColQty)
+
+	// --- creates array of arrays ---
+	r, err := os.Open(path)
+	if err != nil {
 		panic(err)
 	}
-	r.Close()
 
-	for cur_row := range row_qty {
-		for cur_col := range col_qty {
-			s := cols[cur_col][cur_row]
+	defer r.Close()
+
+	convertFile(r, &cols)
+
+	_, err = r.Seek(0, 0)
+	if err != nil {
+		panic(err)
+	}
+
+	for curRow := range RowQty {
+		for curCol := range ColQty {
+			s := cols[curCol][curRow]
 			if s == StateYes {
 				fmt.Printf("X")
 			} else {
