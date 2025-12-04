@@ -87,4 +87,4 @@ end
 
 io.close(F)
 
-print("total: ", Total, string.format("%d", Total))
+print(string.format("total: %d", Total))
