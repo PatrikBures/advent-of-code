@@ -60,7 +60,6 @@ func main() {
 	
 	fmt.Println("RowQty:", RowQty, "ColQty:", ColQty)
 
-	// --- creates array of arrays ---
 	r, err := os.Open(path)
 	if err != nil {
 		panic(err)
@@ -75,14 +74,53 @@ func main() {
 		panic(err)
 	}
 
+	for curRow := range RowQty -1 {
+		for curCol := range ColQty-1 {
+
+			surroundingRolls := 0
+
+			if 0 < curRow {
+				ss := cols[curCol][curRow-1]
+				if ss != StateNo {
+					surroundingRolls++
+				}
+			}
+			if RowQty > curRow {
+				ss := cols[curCol][curRow+1]
+				if ss != StateNo {
+					surroundingRolls++
+				}
+			}
+
+			if 0 < curCol {
+				ss := cols[curCol-1][curRow]
+				if ss != StateNo {
+					surroundingRolls++
+				}
+			}
+			if ColQty > curCol {
+				ss := cols[curCol+1][curRow]
+				if ss != StateNo {
+					surroundingRolls++
+				}
+			}
+			if surroundingRolls < 4 {
+				cols[curCol][curRow] = StateAccessible
+			}
+		}
+	}
+
 	for curRow := range RowQty {
 		for curCol := range ColQty {
-			s := cols[curCol][curRow]
-			if s == StateYes {
+			switch cols[curCol][curRow] {
+			case StateYes:
 				fmt.Printf("X")
-			} else {
-				fmt.Printf(" ")
+			case StateAccessible:
+				fmt.Printf("@")
+			default:
+				fmt.Printf("-")
 			}
+
 		}
 		fmt.Println()
 	}
