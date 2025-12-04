@@ -48,14 +48,17 @@ for line in io.lines() do
     end
 
     for i = 1, DigitQty do
-        for x = 1, #digits do
+        for x = 1, #digits - DigitQty + i do
             local digit = digits[x]
-            if digit > largest_number_tab[i] and not has_value(indexes_taken, i) then
-                table.insert(indexes_taken, digit)
+            if digit > largest_number_tab[i] and not has_value(indexes_taken, x) then
+                print("in", i, "old num", largest_number_tab[i], "new num", digit)
+                table.insert(indexes_taken, x)
                 largest_number_tab[i] = digit
             end
         end
     end
+    for i = 1, #indexes_taken do io.write(string.format("%d ", indexes_taken[i])) end
+    print()
 
     local largest_number = tab_digits_to_num(largest_number_tab)
     Total = Total + largest_number
