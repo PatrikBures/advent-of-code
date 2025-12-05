@@ -35,7 +35,7 @@ func convertFile(r io.Reader, cols *[ColQty][RowQty]State) error {
 			var s State
 
 			if char == '@' {
-				 s = StateYes
+				s = StateYes
 			} else {
 				s = StateNo
 			}
@@ -57,6 +57,7 @@ func main() {
 
 	const path = "./input.txt"
 	var cols [ColQty][RowQty]State
+	accessibleRollsQty := 0
 	
 	fmt.Println("RowQty:", RowQty, "ColQty:", ColQty)
 
@@ -74,38 +75,42 @@ func main() {
 		panic(err)
 	}
 
-	for curRow := range RowQty -1 {
-		for curCol := range ColQty-1 {
+	for curRow := range RowQty {
+		for curCol := range ColQty {
+			if cols[curCol][curRow] == StateNo {
+				continue
+			}
+			// -1 because this will count itself
+			surroundingRolls := -1
 
-			surroundingRolls := 0
+			fmt.Printf("\nchecking roll at row: %d, col: %d\n", curRow, curCol)
+			for curRowPat := -1; curRowPat <= 1; curRowPat++ {
+				for curColPat := -1; curColPat <= 1; curColPat++ {
+					checkRow := curRow + curRowPat 
+					checkCol := curCol + curColPat
 
-			if 0 < curRow {
-				ss := cols[curCol][curRow-1]
-				if ss != StateNo {
-					surroundingRolls++
-				}
-			}
-			if RowQty > curRow {
-				ss := cols[curCol][curRow+1]
-				if ss != StateNo {
-					surroundingRolls++
-				}
-			}
+					if checkRow < 0 || checkRow >= RowQty || checkCol < 0 || checkCol >= ColQty {
+						continue
+					}
 
-			if 0 < curCol {
-				ss := cols[curCol-1][curRow]
-				if ss != StateNo {
-					surroundingRolls++
+					fmt.Printf("a row: %d, col: %d", checkRow, checkCol)
+
+					s := cols[checkCol][checkRow]
+					if s != StateNo {
+						fmt.Printf(" @")
+						surroundingRolls += 1
+					}
+
+					fmt.Println()
 				}
-			}
-			if ColQty > curCol {
-				ss := cols[curCol+1][curRow]
-				if ss != StateNo {
-					surroundingRolls++
-				}
-			}
+			} 
+
 			if surroundingRolls < 4 {
+				fmt.Printf("%d < 4, is accessible\n", surroundingRolls)
 				cols[curCol][curRow] = StateAccessible
+				accessibleRollsQty++
+			} else {
+				fmt.Printf("%d < 4, is not accessible\n", surroundingRolls)
 			}
 		}
 	}
@@ -114,9 +119,9 @@ func main() {
 		for curCol := range ColQty {
 			switch cols[curCol][curRow] {
 			case StateYes:
-				fmt.Printf("X")
-			case StateAccessible:
 				fmt.Printf("@")
+			case StateAccessible:
+				fmt.Printf("x")
 			default:
 				fmt.Printf("-")
 			}
@@ -124,5 +129,7 @@ func main() {
 		}
 		fmt.Println()
 	}
+
+	fmt.Println("Accessible rolls qty:", accessibleRollsQty)
 
 }
