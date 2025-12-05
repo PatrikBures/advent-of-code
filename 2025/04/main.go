@@ -15,7 +15,6 @@ type State uint8
 const (
 	StateYes State = iota
 	StateNo
-	StateAccessible
 )
 
 func convertFile(r io.Reader, cols *[ColQty][RowQty]State) error {
@@ -57,7 +56,7 @@ func main() {
 
 	const path = "./input.txt"
 	var cols [ColQty][RowQty]State
-	accessibleRollsQty := 0
+	rollsRemovedQty := 0
 	
 	fmt.Println("RowQty:", RowQty, "ColQty:", ColQty)
 
@@ -75,42 +74,49 @@ func main() {
 		panic(err)
 	}
 
-	for curRow := range RowQty {
-		for curCol := range ColQty {
-			if cols[curCol][curRow] == StateNo {
-				continue
-			}
-			// -1 because this will count itself
-			surroundingRolls := -1
 
-			fmt.Printf("\nchecking roll at row: %d, col: %d\n", curRow, curCol)
-			for curRowPat := -1; curRowPat <= 1; curRowPat++ {
-				for curColPat := -1; curColPat <= 1; curColPat++ {
-					checkRow := curRow + curRowPat 
-					checkCol := curCol + curColPat
+	removedRollsRound := 1
+	for removedRollsRound != rollsRemovedQty {
 
-					if checkRow < 0 || checkRow >= RowQty || checkCol < 0 || checkCol >= ColQty {
-						continue
-					}
+		removedRollsRound = rollsRemovedQty
 
-					fmt.Printf("a row: %d, col: %d", checkRow, checkCol)
-
-					s := cols[checkCol][checkRow]
-					if s != StateNo {
-						fmt.Printf(" @")
-						surroundingRolls += 1
-					}
-
-					fmt.Println()
+		for curRow := range RowQty {
+			for curCol := range ColQty {
+				if cols[curCol][curRow] == StateNo {
+					continue
 				}
-			} 
+				// -1 because this will count itself
+				surroundingRolls := -1
 
-			if surroundingRolls < 4 {
-				fmt.Printf("%d < 4, is accessible\n", surroundingRolls)
-				cols[curCol][curRow] = StateAccessible
-				accessibleRollsQty++
-			} else {
-				fmt.Printf("%d < 4, is not accessible\n", surroundingRolls)
+				// fmt.Printf("\nchecking roll at row: %d, col: %d\n", curRow, curCol)
+				for curRowPat := -1; curRowPat <= 1; curRowPat++ {
+					for curColPat := -1; curColPat <= 1; curColPat++ {
+						checkRow := curRow + curRowPat 
+						checkCol := curCol + curColPat
+
+						if checkRow < 0 || checkRow >= RowQty || checkCol < 0 || checkCol >= ColQty {
+							continue
+						}
+
+						// fmt.Printf("a row: %d, col: %d", checkRow, checkCol)
+
+						s := cols[checkCol][checkRow]
+						if s != StateNo {
+							// fmt.Printf(" @")
+							surroundingRolls += 1
+						}
+
+						// fmt.Println()
+					}
+				} 
+
+				if surroundingRolls < 4 {
+					// fmt.Printf("%d < 4, is accessible\n", surroundingRolls)
+					cols[curCol][curRow] = StateNo
+					rollsRemovedQty++
+				} else {
+					// fmt.Printf("%d < 4, is not accessible\n", surroundingRolls)
+				}
 			}
 		}
 	}
@@ -120,8 +126,6 @@ func main() {
 			switch cols[curCol][curRow] {
 			case StateYes:
 				fmt.Printf("@")
-			case StateAccessible:
-				fmt.Printf("x")
 			default:
 				fmt.Printf("-")
 			}
@@ -130,6 +134,6 @@ func main() {
 		fmt.Println()
 	}
 
-	fmt.Println("Accessible rolls qty:", accessibleRollsQty)
+	fmt.Println("rolls removed qty:", rollsRemovedQty)
 
 }
