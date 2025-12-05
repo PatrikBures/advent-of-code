@@ -117,8 +117,31 @@ int main() {
 
     populate_ranges_and_ingredients(path, ranges, ingredient_numbers);
 
-    for (int i = 0; i < ranges_count; i++) {
-        printf("idx: %d, from: %lld, to: %lld\n", i, ranges[i].from, ranges[i].to);
+    // for (int i = 0; i < ranges_count; i++) {
+    //     printf("idx: %d, from: %lld, to: %lld\n", i, ranges[i].from, ranges[i].to);
+    // }
+
+    int fresh_count = 0;
+
+    for (int i = 0; i < ingredient_count; i++) {
+        long long ing = ingredient_numbers[i];
+
+        for (int j = 0; j < ranges_count; j++) {
+            long long from = ranges[j].from;
+            long long to = ranges[j].to;
+
+            printf("checking: %lld <= %lld <= %lld", from, ing, to);
+
+            if ((from <= ing) && (ing <= to)) {
+                printf(" yes\n");
+                fresh_count++;
+                break;
+            }
+            printf("\n");
+
+        }
     }
+
+    printf("fresh count: %d\n", fresh_count);
 
 }
